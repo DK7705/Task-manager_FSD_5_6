@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks · TaskFlow</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa;
+            color: #202124;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .header {
+            background: #fff;
+            border-bottom: 1px solid #e8eaed;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #202124;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: #1a73e8;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #5f6368;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
+
+        .nav-link:hover {
+            background: #f1f3f4;
+            color: #202124;
+        }
+
+        .nav-link.active {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .task-input-wrapper {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e8eaed;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            margin-bottom: 32px;
+            transition: all 0.2s;
+        }
+
+        .task-input-wrapper:focus-within {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-color: #1a73e8;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 18px 20px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+            font-family: inherit;
+            border-radius: 12px;
+        }
+
+        .task-input::placeholder {
+            color: #80868b;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e8eaed;
+        }
+
+        .filter-btn {
+            padding: 12px 0;
+            background: none;
+            border: none;
+            color: #5f6368;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            margin-right: 24px;
+            font-family: inherit;
+            transition: color 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: #202124;
+        }
+
+        .filter-btn.active {
+            color: #1a73e8;
+        }
+
+        .filter-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #1a73e8;
+        }
+
+        .task-list {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e8eaed;
+            overflow: hidden;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e8eaed;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-item:hover {
+            background: #f8f9fa;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #dadce0;
+            border-radius: 50%;
+            margin-right: 16px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .task-checkbox:hover {
+            border-color: #1a73e8;
+        }
+
+        .task-checkbox.completed {
+            background: #1a73e8;
+            border-color: #1a73e8;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 15px;
+            color: #202124;
+            transition: all 0.2s;
+        }
+
+        .task-text.completed {
+            color: #80868b;
+            text-decoration: line-through;
+        }
+
+        .task-delete {
+            opacity: 0;
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            color: #5f6368;
+            transition: all 0.2s;
+            border-radius: 4px;
+        }
+
+        .task-item:hover .task-delete {
+            opacity: 1;
+        }
+
+        .task-delete:hover {
+            background: #f1f3f4;
+            color: #d93025;
+        }
+
+        .task-edit {
+            opacity: 0;
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            color: #5f6368;
+            transition: all 0.2s;
+            border-radius: 4px;
+            margin-right: 4px;
+        }
+
+        .task-item:hover .task-edit {
+            opacity: 1;
+        }
+
+        .task-edit:hover {
+            background: #f1f3f4;
+            color: #1a73e8;
+        }
+
+        .task-input-edit {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #1a73e8;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 24px;
+            color: #80868b;
+        }
+
+        .empty-state svg {
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #5f6368;
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            color: #80868b;
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e8eaed;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #202124;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #5f6368;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .checkmark {
+            color: #fff;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px 16px;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+
+            .header-content {
+                padding: 12px 16px;
+            }
+
+            .logo-text {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </div>
+                <span class="logo-text">TaskFlow</span>
+            </a>
+            <nav class="nav">
+                <a href="index.html" class="nav-link active">Tasks</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="profile.html" class="nav-link">Profile</a>
+            </nav>
+        </div>
+    </header>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        function TaskManager() {
+            const [tasks, setTasks] = useState(() => {
+                const saved = localStorage.getItem('taskflow_tasks');
+                return saved ? JSON.parse(saved) : [];
+            });
+            const [newTask, setNewTask] = useState('');
+            const [filter, setFilter] = useState('all');
+            const [editingId, setEditingId] = useState(null);
+            const [editText, setEditText] = useState('');
+            const inputRef = useRef(null);
+
+            useEffect(() => {
+                localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
+            }, [tasks]);
+
+            const addTask = () => {
+                const trimmed = newTask.trim();
+                if (trimmed) {
+                    setTasks([{
+                        id: Date.now(),
+                        text: trimmed,
+                        completed: false,
+                        createdAt: Date.now()
+                    }, ...tasks]);
+                    setNewTask('');
+                }
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            };
+
+            const toggleTask = (id) => {
+                setTasks(tasks.map(task =>
+                    task.id === id ? { ...task, completed: !task.completed } : task
+                ));
+            };
+
+            const deleteTask = (id) => {
+                setTasks(tasks.filter(task => task.id !== id));
+            };
+
+            const startEdit = (task) => {
+                setEditingId(task.id);
+                setEditText(task.text);
+            };
+
+            const saveEdit = (id) => {
+                const trimmed = editText.trim();
+                if (trimmed) {
+                    setTasks(tasks.map(task =>
+                        task.id === id ? { ...task, text: trimmed } : task
+                    ));
+                }
+                setEditingId(null);
+                setEditText('');
+            };
+
+            const cancelEdit = () => {
+                setEditingId(null);
+                setEditText('');
+            };
+
+            const handleEditKeyPress = (e, id) => {
+                if (e.key === 'Enter') {
+                    saveEdit(id);
+                } else if (e.key === 'Escape') {
+                    cancelEdit();
+                }
+            };
+
+            const filteredTasks = tasks.filter(task => {
+                if (filter === 'active') return !task.completed;
+                if (filter === 'completed') return task.completed;
+                return true;
+            });
+
+            const stats = {
+                total: tasks.length,
+                active: tasks.filter(t => !t.completed).length,
+                completed: tasks.filter(t => t.completed).length
+            };
+
+            return (
+                <div className="container">
+                    <div className="stats">
+                        <div className="stat-card">
+                            <div className="stat-value">{stats.active}</div>
+                            <div className="stat-label">Active</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value">{stats.completed}</div>
+                            <div className="stat-label">Completed</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value">{stats.total}</div>
+                            <div className="stat-label">Total</div>
+                        </div>
+                    </div>
+
+                    <div className="task-input-wrapper">
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            className="task-input"
+                            value={newTask}
+                            onChange={(e) => setNewTask(e.target.value)}
+                            onKeyPress={handleKeyPress}
+                            placeholder="Add a task"
+                            autoFocus
+                        />
+                    </div>
+
+                    <div className="filters">
+                        <button
+                            className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
+                            onClick={() => setFilter('all')}
+                        >
+                            All
+                        </button>
+                        <button
+                            className={`filter-btn ${filter === 'active' ? 'active' : ''}`}
+                            onClick={() => setFilter('active')}
+                        >
+                            Active
+                        </button>
+                        <button
+                            className={`filter-btn ${filter === 'completed' ? 'active' : ''}`}
+                            onClick={() => setFilter('completed')}
+                        >
+                            Completed
+                        </button>
+                    </div>
+
+                    {filteredTasks.length === 0 ? (
+                        <div className="empty-state">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                <path d="M9 11l3 3L22 4"></path>
+                                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                            </svg>
+                            <div className="empty-title">
+                                {filter === 'all' ? 'No tasks yet' : 
+                                 filter === 'active' ? 'No active tasks' : 'No completed tasks'}
+                            </div>
+                            <div className="empty-text">
+                                {filter === 'all' ? 'Add your first task to get started' : ''}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="task-list">
+                            {filteredTasks.map((task) => (
+                                <div key={task.id} className="task-item">
+                                    <div
+                                        className={`task-checkbox ${task.completed ? 'completed' : ''}`}
+                                        onClick={() => editingId !== task.id && toggleTask(task.id)}
+                                    >
+                                        {task.completed && (
+                                            <span className="checkmark">✓</span>
+                                        )}
+                                    </div>
+                                    {editingId === task.id ? (
+                                        <input
+                                            type="text"
+                                            className="task-input-edit"
+                                            value={editText}
+                                            onChange={(e) => setEditText(e.target.value)}
+                                            onKeyDown={(e) => handleEditKeyPress(e, task.id)}
+                                            onBlur={() => saveEdit(task.id)}
+                                            autoFocus
+                                        />
+                                    ) : (
+                                        <div
+                                            className={`task-text ${task.completed ? 'completed' : ''}`}
+                                            onClick={() => toggleTask(task.id)}
+                                        >
+                                            {task.text}
+                                        </div>
+                                    )}
+                                    {editingId !== task.id && (
+                                        <>
+                                            <button
+                                                className="task-edit"
+                                                onClick={() => startEdit(task)}
+                                                aria-label="Edit task"
+                                            >
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                </svg>
+                                            </button>
+                                            <button
+                                                className="task-delete"
+                                                onClick={() => deleteTask(task.id)}
+                                                aria-label="Delete task"
+                                            >
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                    <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                </svg>
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<TaskManager />);
+    </script>
+</body>
+</html>
